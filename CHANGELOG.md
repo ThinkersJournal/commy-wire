@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 (allocated by pm-assist 2026-12-17; CI only)
+
+- CI: the `deny` job runs cargo-deny from the checksummed release binary of CodeRipper's composite action (no Docker Hub pull).
+
 ## 0.6.0 (commy R25; **Breaking**: `Credentials` no longer `non_exhaustive`, `Credentials::Mtls`; allocated by pm-assist 2026-11-20; before the R1 freeze)
 - **Breaking: `Credentials::Mtls`** (`method: "mtls"`, no fields): the connection's verified TLS client certificate is the credential. `Credentials` is not `#[non_exhaustive]`, so an exhaustive `match` in a consumer stops compiling (the SDKs); on the wire an older server answers an unknown `method` with `INVALID_REQUEST`. Spec (Authentication), schema, a positive vector (the existing Authenticate vector count goes from 6 to 7). `Credentials::method()` returns `"mtls"`.
 - **Breaking behaviour: `Authenticate` refuses a second method or a stray field** (pm-ants, 2026-11-20). It used to ignore any field its method did not define (the credential is flattened), so `mtls` plus a `password`, or `api_key` plus a `token`, parsed and the server silently took one. Now `Authenticate` has its own `Deserialize` (it checks the fields against the named method, then parses) and the request is `INVALID_REQUEST`. Five new invalid vectors in `vectors/control_messages.json`; every existing valid vector still parses. A client that sent extra fields (for example a leftover `auth_method`) is refused from this release. Schema: the Authenticate `data` object now lists the allowed fields per method.
